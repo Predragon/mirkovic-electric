@@ -88,6 +88,7 @@ export default function ContactForm() {
   const [submitError, setSubmitError] = useState('')
   const [photoStatus, setPhotoStatus] = useState('')
   const [token, setToken] = useState('')
+  const [smsOk, setSmsOk] = useState(false)
   const tsBox = useRef<HTMLDivElement>(null)
   const tsId = useRef<string | undefined>(undefined)
 
@@ -170,13 +171,14 @@ export default function ContactForm() {
       const r = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, submission_id: sub, turnstile_token: token }),
+        body: JSON.stringify({ ...f, sms_consent: smsOk, submission_id: sub, turnstile_token: token }),
       })
       const out = await r.json().catch(() => ({}))
       if (!r.ok || !out.success) throw new Error(out.error || 'Submission failed')
       const toSend = photos
       setSent(true)
       setF(EMPTY)
+      setSmsOk(false)
       setPhotos([])
       if (toSend.length) sendPhotos(out.submission_id || sub, toSend)
     } catch (err) {
@@ -298,6 +300,15 @@ export default function ContactForm() {
         <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set} />
       </div>
 
+      <label className="flex items-start gap-3 text-sm text-gray-600 cursor-pointer">
+        <input type="checkbox" checked={smsOk} onChange={e => setSmsOk(e.target.checked)} disabled={busy}
+               className="mt-1 h-4 w-4 shrink-0 accent-accent-500" />
+        <span>
+          Yes, Mirkovic Electric may text me about my request and appointments. Msg frequency varies.
+          Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not required to get service.
+        </span>
+      </label>
+
       {SITE_KEY && <div ref={tsBox} />}
 
       <button
@@ -311,7 +322,7 @@ export default function ContactForm() {
         {busy ? 'Sending…' : 'Send Request'}
       </button>
       <p className="text-gray-500 text-xs text-center">
-        By sending, you agree we may contact you by phone, text or email about your request.
+        By sending, you agree we may call or email you about your request.
       </p>
     </form>
   )

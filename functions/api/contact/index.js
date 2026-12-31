@@ -29,6 +29,7 @@ export async function onRequestPost({ request, env }) {
     city: clean(body.city, 60),
     service: clean(body.service, 200),
     arrival_time: clean(body.arrival_time, 120),
+    sms_consent: body.sms_consent === true,
     message: typeof body.message === 'string' ? body.message.trim().slice(0, 3000) : '',
   }
   const errors = []

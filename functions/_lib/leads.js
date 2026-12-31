@@ -82,18 +82,26 @@ export async function sendLeadToHL(env, lead) {
       locationId: env.HL_LOCATION_ID, firstName, lastName: rest.join(' '),
       phone: lead.phone, email: lead.email || undefined,
       address1: lead.address || undefined, city: lead.city || undefined, state: 'CA',
-      source: 'Website form', tags: ['website form'],
+      source: 'Website form',
     }),
   })
   const data = await up.json().catch(() => ({}))
   const id = data.contact && data.contact.id
   if (!up.ok || !id) throw new Error(`HighLevel ${up.status}`)
+  // Add tags separately: upsert's tags field would replace a returning
+  // customer's existing tags instead of adding to them.
+  await fetch(`https://services.leadconnectorhq.com/contacts/${id}/tags`, {
+    method: 'POST', headers: h,
+    body: JSON.stringify({ tags: lead.sms_consent ? ['website form', 'sms opt-in'] : ['website form'] }),
+    signal: AbortSignal.timeout(10000),
+  }).catch(() => null)
   const note = [
     `Website form request`,
     lead.service && `Service needed: ${lead.service}`,
     lead.arrival_time && `Preferred arrival time: ${lead.arrival_time}`,
     lead.address && `Address: ${lead.address}, ${lead.city}`,
     lead.message && `Message: ${lead.message}`,
+    `Text opt-in: ${lead.sms_consent ? `YES (website checkbox, ${new Date().toISOString()})` : 'no'}`,
   ].filter(Boolean).join('\n')
   await fetch(`https://services.leadconnectorhq.com/contacts/${id}/notes`, {
     method: 'POST', headers: h, body: JSON.stringify({ body: note }), signal: AbortSignal.timeout(10000),
