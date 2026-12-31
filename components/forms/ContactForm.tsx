@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, FormEvent } from 'react'
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
 const MAX_PHOTOS = 5
-const MAX_SIDE = 1600
+const MAX_SIDE = 1400
 
 const SERVICES = [
   'EV Charger Installation',
@@ -58,7 +58,7 @@ async function shrink(file: File): Promise<{ data: string; type: string }> {
     canvas.width = Math.round(bmp.width * scale)
     canvas.height = Math.round(bmp.height * scale)
     canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
-    const url = canvas.toDataURL('image/jpeg', 0.8)
+    const url = canvas.toDataURL('image/jpeg', 0.7)
     return { data: url.slice(url.indexOf(',') + 1), type: 'image/jpeg' }
   } catch {
     // Browser can't read it (rare): send the original if it's small enough.
