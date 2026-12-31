@@ -76,6 +76,15 @@ export default function ContactForm() {
   const [photos, setPhotos] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
+  const thanks = useRef<HTMLDivElement>(null)
+  // The form is much taller than the thank-you box: bring the box into view
+  // (below the sticky header) instead of leaving the page scrolled past it.
+  useEffect(() => {
+    if (sent && thanks.current) {
+      const top = thanks.current.getBoundingClientRect().top + window.scrollY - 170
+      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' })
+    }
+  }, [sent])
   const [submitError, setSubmitError] = useState('')
   const [photoStatus, setPhotoStatus] = useState('')
   const [token, setToken] = useState('')
@@ -204,7 +213,7 @@ export default function ContactForm() {
 
   if (sent) {
     return (
-      <div className="bg-green-50 border-2 border-green-200 rounded-lg p-8 text-center">
+      <div ref={thanks} className="bg-green-50 border-2 border-green-200 rounded-lg p-8 text-center">
         <div className="text-4xl mb-4">✓</div>
         <h3 className="text-xl font-semibold text-green-800 mb-2">Thank You!</h3>
         <p className="text-green-700 mb-4">

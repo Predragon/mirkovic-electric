@@ -44,7 +44,7 @@ export async function fromJM(request, env, body) {
   return safeEqual(sig, await hmacHex(env.WEBSITE_LEAD_SECRET, `${ts}.${body}`))
 }
 
-async function postJM(env, path, payload) {
+async function postJM(env, path, payload, ms = 10000) {
   if (!env.JM_URL || !env.WEBSITE_LEAD_SECRET) throw new Error('JM not configured')
   const body = JSON.stringify(payload)
   const ts = String(Math.floor(Date.now() / 1000))
@@ -56,7 +56,7 @@ async function postJM(env, path, payload) {
       'X-Lead-Signature': await hmacHex(env.WEBSITE_LEAD_SECRET, `${ts}.${body}`),
     },
     body,
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(ms),
   })
   const out = await res.json().catch(() => ({}))
   // 400/413 = JM refused the data itself; retrying won't help. Anything
@@ -66,7 +66,8 @@ async function postJM(env, path, payload) {
 }
 
 export const sendLeadToJM = (env, lead) => postJM(env, '/api/leads/inbound', lead)
-export const sendPhotoToJM = (env, photo) => postJM(env, '/api/leads/inbound/photo', photo)
+// Photos go to Drive on JM's side, which can take a while: wait longer.
+export const sendPhotoToJM = (env, photo) => postJM(env, '/api/leads/inbound/photo', photo, 60000)
 
 export async function sendLeadToHL(env, lead) {
   if (!env.HL_TOKEN || !env.HL_LOCATION_ID) throw new Error('HighLevel not configured')
