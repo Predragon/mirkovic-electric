@@ -130,7 +130,8 @@ export default function Footer() {
         <div className="border-t border-navy-600 pt-6 md:pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-3 text-center md:text-left">
             <p className="text-gray-400 text-sm">
-              &copy; {new Date().getFullYear()} Mirkovic Electric. All rights reserved.
+              &copy; {new Date().getFullYear()} Mirkovic Electric. All rights reserved.{' '}
+              <Link href="/privacy/" className="hover:text-white underline">Privacy Policy</Link>
             </p>
             <p className="text-gray-400 text-xs">
               Serving San Jose, Palo Alto, Menlo Park, Cupertino & Bay Area

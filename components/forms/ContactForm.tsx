@@ -305,7 +305,7 @@ export default function ContactForm() {
                className="mt-1 h-4 w-4 shrink-0 accent-accent-500" />
         <span>
           Yes, Mirkovic Electric may text me about my request and appointments. Msg frequency varies.
-          Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not required to get service.
+          Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not required to get service. See our <a href="/privacy/" target="_blank" className="underline">Privacy Policy</a>.
         </span>
       </label>
 
