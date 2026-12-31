@@ -1,269 +1,308 @@
 'use client'
 
-import { useState, FormEvent } from 'react'
+// The Contact form. Sends to /api/contact (functions/api/contact), which puts
+// the request in JM as a Lead and in HighLevel at the same time.
+// Photos are optional: each one is shrunk on the phone (about 1600 px,
+// ~300 KB) and sent after the request itself, so "Thanks" never waits on them.
 
-interface FormData {
+import { useEffect, useRef, useState, FormEvent } from 'react'
+
+const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
+const MAX_PHOTOS = 5
+const MAX_SIDE = 1600
+
+const SERVICES = [
+  'EV Charger Installation',
+  'Panel Upgrade',
+  'Load Management / Power Planning',
+  'Smart Electrical Panel',
+  'Permits & PG&E Coordination',
+  'Audio Systems',
+  'Other',
+]
+const ARRIVAL = ['Morning (8am–12pm)', 'Afternoon (12pm–5pm)', 'Any time']
+
+interface Fields {
   name: string
-  email: string
   phone: string
+  email: string
+  address: string
+  city: string
   service: string
+  arrival_time: string
   message: string
+  website: string // honeypot, hidden
+}
+type Errors = Partial<Record<keyof Fields, string>>
+
+const EMPTY: Fields = {
+  name: '', phone: '', email: '', address: '', city: '',
+  service: '', arrival_time: '', message: '', website: '',
 }
 
-interface FormErrors {
-  name?: string
-  email?: string
-  phone?: string
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (el: HTMLElement, o: Record<string, unknown>) => string
+      reset: (id?: string) => void
+    }
+  }
+}
+
+// Shrink a photo in the browser. Returns base64 JPEG without the data: prefix.
+async function shrink(file: File): Promise<{ data: string; type: string }> {
+  try {
+    const bmp = await createImageBitmap(file)
+    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bmp.width * scale)
+    canvas.height = Math.round(bmp.height * scale)
+    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    const url = canvas.toDataURL('image/jpeg', 0.8)
+    return { data: url.slice(url.indexOf(',') + 1), type: 'image/jpeg' }
+  } catch {
+    // Browser can't read it (rare): send the original if it's small enough.
+    if (file.size > 6 * 1024 * 1024) throw new Error('too large')
+    const buf = new Uint8Array(await file.arrayBuffer())
+    let bin = ''
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...Array.from(buf.subarray(i, i + 0x8000)))
+    return { data: btoa(bin), type: file.type || 'image/jpeg' }
+  }
 }
 
 export default function ContactForm() {
-  const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    phone: '',
-    service: '',
-    message: '',
-  })
-  const [errors, setErrors] = useState<FormErrors>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
+  const [f, setF] = useState<Fields>(EMPTY)
+  const [errors, setErrors] = useState<Errors>({})
+  const [photos, setPhotos] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(false)
   const [submitError, setSubmitError] = useState('')
+  const [photoStatus, setPhotoStatus] = useState('')
+  const [token, setToken] = useState('')
+  const tsBox = useRef<HTMLDivElement>(null)
+  const tsId = useRef<string | undefined>(undefined)
 
-  const validateForm = (): boolean => {
-    const newErrors: FormErrors = {}
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Name is required'
+  // Cloudflare Turnstile (spam check), usually invisible to real people.
+  useEffect(() => {
+    if (!SITE_KEY || sent) return
+    const draw = () => {
+      if (window.turnstile && tsBox.current && !tsId.current) {
+        tsId.current = window.turnstile.render(tsBox.current, {
+          sitekey: SITE_KEY,
+          callback: (t: string) => setToken(t),
+          'expired-callback': () => setToken(''),
+        })
+      }
     }
+    if (window.turnstile) { draw(); return }
+    const s = document.createElement('script')
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    s.async = true
+    s.onload = draw
+    document.head.appendChild(s)
+  }, [sent])
 
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email'
-    }
-
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone is required'
-    } else if (!/^[\d\s\-\(\)\+]{10,}$/.test(formData.phone.replace(/\s/g, ''))) {
-      newErrors.phone = 'Please enter a valid phone number'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
+  const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target
+    setF(prev => ({ ...prev, [name]: value }))
+    if (errors[name as keyof Fields]) setErrors(prev => ({ ...prev, [name]: undefined }))
   }
 
-  const handleSubmit = async (e: FormEvent) => {
+  const addPhotos = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files || []).filter(p => p.type.startsWith('image/') || /\.heic$/i.test(p.name))
+    setPhotos(prev => [...prev, ...picked].slice(0, MAX_PHOTOS))
+    e.target.value = ''
+  }
+
+  const validate = () => {
+    const err: Errors = {}
+    if (f.name.trim().length < 2) err.name = 'Name is required'
+    if (f.phone.replace(/\D/g, '').length < 10) err.phone = 'Please enter a valid phone number'
+    if (!f.email.trim()) err.email = 'Email is required'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) err.email = 'Please enter a valid email'
+    if (!f.address.trim()) err.address = 'Street address is required'
+    if (!f.city.trim()) err.city = 'City is required'
+    setErrors(err)
+    return Object.keys(err).length === 0
+  }
+
+  const sendPhotos = async (sub: string, list: File[]) => {
+    let failed = 0
+    for (let i = 0; i < list.length; i++) {
+      setPhotoStatus(`Uploading photo ${i + 1} of ${list.length}…`)
+      try {
+        const { data, type } = await shrink(list[i])
+        const r = await fetch('/api/contact/photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ submission_id: sub, content_type: type, data }),
+        })
+        if (!r.ok) failed++
+      } catch {
+        failed++
+      }
+    }
+    setPhotoStatus(failed
+      ? `${list.length - failed} of ${list.length} photos sent. We'll ask for the rest by text.`
+      : `${list.length} photo${list.length > 1 ? 's' : ''} sent. Thank you!`)
+  }
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     setSubmitError('')
-
-    if (!validateForm()) {
+    if (!validate()) return
+    if (SITE_KEY && !token) {
+      setSubmitError('Please wait a moment for the spam check, then press Send again.')
       return
     }
-
-    setIsSubmitting(true)
-
+    setBusy(true)
+    const sub = (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, '')
     try {
-      // Submit to backend API which proxies to GoHighLevel
-      const response = await fetch('/api/contact', {
+      const r = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          firstName: formData.name.split(' ')[0] || 'Unknown',
-          lastName: formData.name.split(' ').slice(1).join(' ') || '',
-          email: formData.email,
-          phone: formData.phone,
-          service: formData.service || 'Not specified',
-          message: formData.message || '',
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...f, submission_id: sub, turnstile_token: token }),
       })
-
-      if (!response.ok) {
-        throw new Error(`Server error: ${response.status}`)
-      }
-
-      const result = await response.json()
-
-      if (result.success) {
-        setIsSubmitted(true)
-        setFormData({ name: '', email: '', phone: '', service: '', message: '' })
-      } else {
-        throw new Error(result.error || 'Submission failed')
-      }
-    } catch (error) {
-      console.error('Form submission error:', error)
-      setSubmitError('Failed to submit form. Please try calling (408) 900-2672 instead.')
+      const out = await r.json().catch(() => ({}))
+      if (!r.ok || !out.success) throw new Error(out.error || 'Submission failed')
+      const toSend = photos
+      setSent(true)
+      setF(EMPTY)
+      setPhotos([])
+      if (toSend.length) sendPhotos(out.submission_id || sub, toSend)
+    } catch (err) {
+      setSubmitError(err instanceof Error && err.message !== 'Submission failed'
+        ? err.message
+        : 'Failed to send. Please call or text (408) 900-2672 instead.')
+      if (tsId.current) window.turnstile?.reset(tsId.current)
+      setToken('')
     } finally {
-      setIsSubmitting(false)
+      setBusy(false)
     }
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    // Clear error when user starts typing
-    if (errors[name as keyof FormErrors]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }))
-    }
-  }
+  const input = (name: keyof Fields) =>
+    `w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors ${
+      errors[name] ? 'border-red-500 bg-red-50' : 'border-gray-200 bg-white'
+    }`
+  const label = 'block text-sm font-semibold text-navy-700 mb-2'
+  const field = (name: keyof Fields, text: string, type = 'text', placeholder = '', auto = '') => (
+    <div>
+      <label htmlFor={name} className={label}>
+        {text} <span className="text-red-500">*</span>
+      </label>
+      <input
+        type={type} id={name} name={name} value={f[name]} onChange={set}
+        className={input(name)} placeholder={placeholder} disabled={busy}
+        autoComplete={auto || undefined}
+        aria-invalid={errors[name] ? 'true' : 'false'}
+        aria-describedby={errors[name] ? `${name}-error` : undefined}
+      />
+      {errors[name] && <p id={`${name}-error`} className="mt-1 text-sm text-red-500" role="alert">{errors[name]}</p>}
+    </div>
+  )
 
-  if (isSubmitted) {
+  if (sent) {
     return (
       <div className="bg-green-50 border-2 border-green-200 rounded-lg p-8 text-center">
         <div className="text-4xl mb-4">✓</div>
         <h3 className="text-xl font-semibold text-green-800 mb-2">Thank You!</h3>
         <p className="text-green-700 mb-4">
-          Your message has been received. We'll get back to you within 24 business hours.
+          We got your request and will get back to you within 24 business hours.
         </p>
+        {photoStatus && <p className="text-green-700 text-sm mb-4" aria-live="polite">{photoStatus}</p>}
         <p className="text-green-600 text-sm mb-6">
-          For urgent inquiries, call <a href="tel:(408)900-2672" className="font-semibold hover:underline">(408) 900-2672</a>
+          For urgent requests, call <a href="tel:(408)900-2672" className="font-semibold hover:underline">(408) 900-2672</a>
         </p>
-        <button
-          onClick={() => setIsSubmitted(false)}
-          className="text-green-700 underline hover:no-underline text-sm"
-        >
-          Submit another inquiry
+        <button onClick={() => { setSent(false); setPhotoStatus(''); tsId.current = undefined }}
+                className="text-green-700 underline hover:no-underline text-sm">
+          Send another request
         </button>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={submit} className="space-y-6" noValidate>
       {submitError && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 text-sm">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 text-sm" role="alert">
           {submitError}
         </div>
       )}
 
-      <div>
-        <label htmlFor="name" className="block text-sm font-semibold text-navy-700 mb-2">
-          Name <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors ${
-            errors.name ? 'border-red-500 bg-red-50' : 'border-gray-200 bg-white'
-          }`}
-          placeholder="Your full name"
-          disabled={isSubmitting}
-          aria-describedby={errors.name ? 'name-error' : undefined}
-          aria-invalid={errors.name ? 'true' : 'false'}
-        />
-        {errors.name && <p id="name-error" className="mt-1 text-sm text-red-500" role="alert">{errors.name}</p>}
-      </div>
+      {field('name', 'Name', 'text', 'Your full name', 'name')}
+      {field('phone', 'Phone', 'tel', '(408) 555-1234', 'tel')}
+      {field('email', 'Email', 'email', 'your@email.com', 'email')}
+      {field('address', 'Street address', 'text', '123 Main St', 'street-address')}
+      {field('city', 'City', 'text', 'San Jose', 'address-level2')}
 
       <div>
-        <label htmlFor="email" className="block text-sm font-semibold text-navy-700 mb-2">
-          Email <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors ${
-            errors.email ? 'border-red-500 bg-red-50' : 'border-gray-200 bg-white'
-          }`}
-          placeholder="your@email.com"
-          disabled={isSubmitting}
-          aria-describedby={errors.email ? 'email-error' : undefined}
-          aria-invalid={errors.email ? 'true' : 'false'}
-        />
-        {errors.email && <p id="email-error" className="mt-1 text-sm text-red-500" role="alert">{errors.email}</p>}
-      </div>
-
-      <div>
-        <label htmlFor="phone" className="block text-sm font-semibold text-navy-700 mb-2">
-          Phone <span className="text-red-500">*</span>
-        </label>
-        <input
-          type="tel"
-          id="phone"
-          name="phone"
-          value={formData.phone}
-          onChange={handleChange}
-          className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 transition-colors ${
-            errors.phone ? 'border-red-500 bg-red-50' : 'border-gray-200 bg-white'
-          }`}
-          placeholder="(408) 000-0000"
-          disabled={isSubmitting}
-          aria-describedby={errors.phone ? 'phone-error' : undefined}
-          aria-invalid={errors.phone ? 'true' : 'false'}
-        />
-        {errors.phone && <p id="phone-error" className="mt-1 text-sm text-red-500" role="alert">{errors.phone}</p>}
-      </div>
-
-      <div>
-        <label htmlFor="service" className="block text-sm font-semibold text-navy-700 mb-2">
-          Service of Interest
-        </label>
-        <select
-          id="service"
-          name="service"
-          value={formData.service}
-          onChange={handleChange}
-          className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white transition-colors"
-          disabled={isSubmitting}
-        >
-          <option value="">Select a service (optional)</option>
-          <option value="ev-charging">EV Charging & Load Sharing</option>
-          <option value="load-management">Load Management & Power Planning</option>
-          <option value="smart-panels">Smart Electrical Panels</option>
-          <option value="permits-pge">Permits & PG&E Coordination</option>
-          <option value="audio-systems">Audiophile Audio Systems</option>
-          <option value="panel-upgrades">Panel Upgrades & Infrastructure</option>
-          <option value="other">Other</option>
+        <label htmlFor="service" className={label}>Service needed</label>
+        <select id="service" name="service" value={f.service} onChange={set} className={input('service')} disabled={busy}>
+          <option value="">Select a service</option>
+          {SERVICES.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
 
       <div>
-        <label htmlFor="message" className="block text-sm font-semibold text-navy-700 mb-2">
-          Project Details
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          value={formData.message}
-          onChange={handleChange}
-          rows={5}
-          className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white transition-colors resize-none"
-          placeholder="Tell us about your project, property type, and any specific requirements..."
-          disabled={isSubmitting}
-        />
+        <label htmlFor="arrival_time" className={label}>Preferred arrival time</label>
+        <select id="arrival_time" name="arrival_time" value={f.arrival_time} onChange={set} className={input('arrival_time')} disabled={busy}>
+          <option value="">No preference</option>
+          {ARRIVAL.map(s => <option key={s} value={s}>{s}</option>)}
+        </select>
       </div>
+
+      <div>
+        <label htmlFor="message" className={label}>Project details</label>
+        <textarea id="message" name="message" value={f.message} onChange={set} rows={4}
+                  className={`${input('message')} resize-none`} disabled={busy}
+                  placeholder="Tell us about your project (optional)" />
+      </div>
+
+      <div>
+        <span className={label}>Photos (optional)</span>
+        <p className="text-gray-500 text-sm mb-2">
+          A photo of your electrical panel (door open) and where you want the charger helps us quote faster.
+        </p>
+        {photos.length > 0 && (
+          <ul className="mb-2 space-y-1">
+            {photos.map((p, i) => (
+              <li key={i} className="flex items-center justify-between text-sm bg-gray-50 rounded px-3 py-2">
+                <span className="truncate">{p.name}</span>
+                <button type="button" className="text-red-500 ml-3" disabled={busy}
+                        onClick={() => setPhotos(prev => prev.filter((_, j) => j !== i))}>Remove</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {photos.length < MAX_PHOTOS && (
+          <label className="inline-block cursor-pointer px-4 py-2 border border-gray-300 rounded-lg text-sm text-navy-700 hover:bg-gray-50">
+            + Add photos
+            <input type="file" accept="image/*" multiple className="sr-only" onChange={addPhotos} disabled={busy} />
+          </label>
+        )}
+      </div>
+
+      {/* Honeypot: hidden from people, bots fill it in. */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+        <label htmlFor="website">Website</label>
+        <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set} />
+      </div>
+
+      {SITE_KEY && <div ref={tsBox} />}
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={busy}
         className={`w-full py-4 rounded-lg font-semibold text-white transition-all ${
-          isSubmitting
-            ? 'bg-gray-400 cursor-not-allowed'
-            : 'bg-accent-500 hover:bg-accent-600 active:transform active:scale-[0.99] shadow-lg shadow-accent-500/20'
+          busy ? 'bg-gray-400 cursor-not-allowed'
+               : 'bg-accent-500 hover:bg-accent-600 active:transform active:scale-[0.99] shadow-lg shadow-accent-500/20'
         }`}
       >
-        {isSubmitting ? (
-          <span className="flex items-center justify-center gap-2">
-            <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-            </svg>
-            Sending...
-          </span>
-        ) : (
-          'Send Request'
-        )}
+        {busy ? 'Sending…' : 'Send Request'}
       </button>
-
-      <p className="text-xs text-gray-500 text-center">
-        We respond within 24 business hours. For urgent inquiries, call{' '}
-        <a href="tel:(408)900-2672" className="text-accent-500 hover:underline">(408) 900-2672</a>
+      <p className="text-gray-500 text-xs text-center">
+        By sending, you agree we may contact you by phone, text or email about your request.
       </p>
     </form>
   )

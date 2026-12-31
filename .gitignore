@@ -24,3 +24,4 @@ tsconfig.tsbuildinfo
 
 # Workshop/dev folders
 workshop-mcp/
+.dev.vars
