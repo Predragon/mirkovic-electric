@@ -59,8 +59,9 @@ async function postJM(env, path, payload) {
     signal: AbortSignal.timeout(10000),
   })
   const out = await res.json().catch(() => ({}))
-  // 4xx other than 429 = JM refused the data itself; retrying won't help.
-  if (!res.ok) throw Object.assign(new Error(out.error || `JM ${res.status}`), { final: res.status < 500 && res.status !== 429 })
+  // 400/413 = JM refused the data itself; retrying won't help. Anything
+  // else (401 key mismatch, 404 older JM, 5xx, down) waits and is retried.
+  if (!res.ok) throw Object.assign(new Error(out.error || `JM ${res.status}`), { final: res.status === 400 || res.status === 413 })
   return out
 }
 
