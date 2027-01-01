@@ -73,7 +73,7 @@ export default function Contact() {
                 >
                   (408) 900-2672
                 </a>
-                <p className="text-gray-500 text-sm mt-2">Call or text Monday–Friday, 8am–6pm PT</p>
+                <p className="text-gray-500 text-sm mt-2">Call or text anytime</p>
               </div>
 
               <div className="mb-6 sm:mb-8">
