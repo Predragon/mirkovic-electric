@@ -45,14 +45,24 @@ export default function Contact() {
               <h2 className="mb-6 sm:mb-8">Get in Touch</h2>
 
               {/* Mobile: Prominent call button */}
-              <div className="lg:hidden mb-8 p-6 bg-accent-50 rounded-xl border border-accent-200">
-                <a
-                  href="tel:(408)900-2672"
-                  className="block text-center"
-                >
-                  <span className="text-accent-500 font-bold text-2xl block">(408) 900-2672</span>
-                  <span className="text-accent-600 text-sm">Tap to Call or Text</span>
-                </a>
+              {/* Only the two buttons are links, so scrolling over the box can never start a call */}
+              <div className="lg:hidden mb-8 p-6 bg-accent-50 rounded-xl border border-accent-200 text-center">
+                <span className="text-accent-500 font-bold text-2xl block">(408) 900-2672</span>
+                <span className="text-accent-600 text-sm block mb-4">Tap to Call or Text</span>
+                <div className="flex justify-center gap-3">
+                  <a
+                    href="tel:+14089002672"
+                    className="px-6 py-2 bg-accent-500 hover:bg-accent-600 text-white rounded-lg font-bold transition-colors"
+                  >
+                    Call
+                  </a>
+                  <a
+                    href="sms:+14089002672"
+                    className="px-6 py-2 bg-white border border-accent-500 text-accent-600 rounded-lg font-bold transition-colors"
+                  >
+                    Text
+                  </a>
+                </div>
               </div>
 
               <div className="mb-6 sm:mb-8">
