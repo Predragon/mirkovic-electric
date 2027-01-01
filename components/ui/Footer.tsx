@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { LICENSE } from '@/lib/license'
 
 export default function Footer() {
   return (
@@ -108,7 +109,11 @@ export default function Footer() {
               <li className="text-gray-400 pt-2">
                 <span className="text-white font-medium">C-10 License #627414</span>
                 <br />
-                Fully Insured & Bonded
+                Bonded (#{LICENSE.bondNumber}) · Insured
+                <br />
+                Insurance certificate on request
+                <br />
+                <a href={LICENSE.cslbUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-accent-400">Verify on CSLB</a>
               </li>
             </ul>
             <div className="mt-4">
@@ -124,7 +129,7 @@ export default function Footer() {
 
         {/* License info on mobile */}
         <div className="md:hidden text-center text-sm text-gray-400 mb-6 pb-6 border-b border-navy-600">
-          <span className="text-white font-medium">C-10 License #627414</span> · Fully Insured & Bonded
+          <span className="text-white font-medium">C-10 License #627414</span> · Bonded & Insured · <a href={LICENSE.cslbUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-accent-400">Verify on CSLB</a>
         </div>
 
         <div className="border-t border-navy-600 pt-6 md:pt-8">

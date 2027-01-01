@@ -1,3 +1,5 @@
+import { LICENSE } from '@/lib/license'
+
 export default function WhyChooseUs(): JSX.Element {
   return (
     <section className="py-16 bg-navy-800 text-white relative overflow-hidden">
@@ -17,7 +19,7 @@ export default function WhyChooseUs(): JSX.Element {
               <span className="text-3xl font-bold text-accent-400">C-10</span>
             </div>
             <h3 className="font-bold text-xl mb-2">Licensed Contractor</h3>
-            <p className="text-gray-400">California C-10 License #627414. Fully insured & bonded for your protection.</p>
+            <p className="text-gray-400">California C-10 License #627414. Bonded (#{LICENSE.bondNumber}) and insured; certificate on request. <a href={LICENSE.cslbUrl} target="_blank" rel="noopener noreferrer" className="underline text-gray-300 hover:text-accent-400">Verify on CSLB</a></p>
           </div>
 
           <div className="text-center p-6 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">

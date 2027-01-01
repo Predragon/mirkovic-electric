@@ -18,7 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ service: 
   const description = service.description.slice(0, 155) + '...'
 
   return {
-    title,
+    // The layout's title template adds " | Mirkovic Electric", so don't add it twice.
+    title: { absolute: title },
     description,
     openGraph: {
       title,

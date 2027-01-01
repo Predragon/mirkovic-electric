@@ -1,4 +1,5 @@
 import ContactForm from '@/components/forms/ContactForm'
+import { LICENSE } from '@/lib/license'
 
 export const metadata = {
   title: 'Contact & Request a Quote',
@@ -86,8 +87,13 @@ export default function Contact() {
               <div className="mb-6 sm:mb-8">
                 <h3 className="font-semibold text-navy-700 mb-2 text-lg">Licensing & Insurance</h3>
                 <p className="text-gray-600">
-                  Licensed California C-10 Electrical Contractor #627414. Fully insured and bonded.
+                  Licensed California C-10 Electrical Contractor #627414, active since 1991.
+                  Bonded with {LICENSE.bondCompany} (bond #{LICENSE.bondNumber}, {LICENSE.bondAmount}).
+                  Fully insured; certificate of insurance on request.
                 </p>
+                <a href={LICENSE.cslbUrl} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-accent-600 hover:text-accent-700 font-semibold underline">
+                  Verify license #627414 on the CSLB site
+                </a>
               </div>
 
               <div className="p-5 sm:p-6 bg-gray-50 rounded-xl">
@@ -135,7 +141,7 @@ export default function Contact() {
             <div className="p-6 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">
               <p className="text-3xl sm:text-4xl font-bold text-accent-400 mb-3">C-10</p>
               <p className="font-semibold text-white mb-2">Licensed & Insured</p>
-              <p className="text-gray-400 text-sm">California C-10 Contractor #627414, fully bonded and insured.</p>
+              <p className="text-gray-400 text-sm">California C-10 Contractor #627414. Bond #{LICENSE.bondNumber}; insurance certificate on request.</p>
             </div>
             <div className="p-6 rounded-xl bg-white/5 backdrop-blur-sm border border-white/10">
               <p className="text-3xl sm:text-4xl font-bold text-accent-400 mb-3">24hrs</p>

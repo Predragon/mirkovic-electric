@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Electrical Services | Mirkovic Electric',
+  title: { absolute: 'Electrical Services | Mirkovic Electric' },
   description: 'Systems-level electrical contractor in the Bay Area: general electrical & infrastructure, power planning, service upgrades, EV charging, permits & PG&E coordination, and audiophile systems.',
   openGraph: {
     title: 'Electrical Services | Mirkovic Electric',
