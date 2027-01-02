@@ -1,3 +1,4 @@
+import BookLink from '@/components/booking/BookLink'
 import ContactForm from '@/components/forms/ContactForm'
 import { LICENSE } from '@/lib/license'
 
@@ -126,6 +127,7 @@ export default function Contact() {
                 <p className="text-gray-600 mb-6">
                   Fill out the form below and we'll get back to you within 24 business hours.
                 </p>
+                <BookLink />
                 <ContactForm />
               </div>
             </div>

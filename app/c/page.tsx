@@ -3,6 +3,7 @@
 // every /c/<token>; it reads the token from the address and loads the data
 // through the gateway (/api/c/<token>). No last name or street is ever sent.
 import { useEffect, useState } from 'react'
+import BookVisit, { type Booking } from '@/components/customer/BookVisit'
 import PhotoUpload from '@/components/customer/PhotoUpload'
 import SignApprove, { type Approval } from '@/components/customer/SignApprove'
 
@@ -18,6 +19,7 @@ type View = {
   expires_at: string
   photos?: { can_send: boolean; sent: number; max: number }
   approval?: Approval
+  booking?: Booking
 }
 
 const money = (n: number | null | undefined) =>
@@ -92,6 +94,7 @@ export default function CustomerPage() {
               <SignApprove token={token} approval={view.approval} total={view.estimate.total ?? view.total}
                 hasPdf={view.has_pdf} onDone={() => load(token)} />
             )}
+            {view.booking && <BookVisit token={token} booking={view.booking} onDone={() => load(token)} />}
             {view.photos?.can_send && <PhotoUpload token={token} sent={view.photos.sent} max={view.photos.max} />}
             <p className="text-gray-700">
               Questions? Call or text Lenny at <a className="text-blue-700 font-semibold" href="tel:+14089002672">(408) 900-2672</a>.
