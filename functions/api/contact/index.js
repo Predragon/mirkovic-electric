@@ -2,7 +2,7 @@
 // Sends the request to JM (as a Lead) and to HighLevel at the same time.
 // The customer gets "thanks" as soon as one of them, or the waiting room, has it.
 import {
-  SUB_RE, json, park, sendLeadToHL, sendLeadToJM, verifyTurnstile,
+  SUB_RE, cameFrom, json, park, sendLeadToHL, sendLeadToJM, verifyTurnstile,
 } from '../../_lib/leads.js'
 
 const clean = (v, n) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '')
@@ -31,6 +31,7 @@ export async function onRequestPost({ request, env }) {
     arrival_time: clean(body.arrival_time, 120),
     sms_consent: body.sms_consent === true,
     message: typeof body.message === 'string' ? body.message.trim().slice(0, 3000) : '',
+    attribution: cameFrom(body.attribution),
   }
   // Forms set up in JM (contact, ev_quote): JM checks the answers against its own copy.
   const form = ['contact', 'ev_quote'].includes(body.form) ? body.form : ''

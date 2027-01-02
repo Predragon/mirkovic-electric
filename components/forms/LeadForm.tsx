@@ -7,6 +7,7 @@
 // after the request itself, so "Thanks" never waits on them.
 
 import { useEffect, useMemo, useRef, useState, FormEvent } from 'react'
+import { cameFrom } from '@/lib/attribution'
 import { FORMS, LEAD_FIELDS, evRange, formDef, money, type Field } from '@/lib/forms'
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
@@ -186,7 +187,7 @@ export default function LeadForm({ formId }: { formId: 'contact' | 'ev_quote' })
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...lead, website: honey, form: formId, answers, shown_range: quote || undefined,
-          sms_consent: smsOk, submission_id: sub, turnstile_token: token,
+          sms_consent: smsOk, submission_id: sub, turnstile_token: token, attribution: cameFrom(),
         }),
       })
       const out = await r.json().catch(() => ({}))

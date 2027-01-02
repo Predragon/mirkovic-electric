@@ -5,6 +5,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
 import SlotPicker, { type Day } from './SlotPicker'
 import SmsConsent from './SmsConsent'
+import { cameFrom } from '@/lib/attribution'
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
 const SERVICES = ['EV charger', 'Panel upgrade', 'Subpanel', 'Lighting', 'Outlets or circuits', 'Troubleshooting', 'Other']
@@ -82,7 +83,7 @@ export default function BookForm() {
       const r = await fetch('/api/book', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...f, slot: slot.start, sms_consent: smsOk, submission_id: sub.current,
-                               turnstile_token: token, website: honey }),
+                               turnstile_token: token, website: honey, attribution: cameFrom() }),
       })
       const out = await r.json().catch(() => ({}))
       if (!r.ok) {

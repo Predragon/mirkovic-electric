@@ -3,6 +3,8 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import Header from '@/components/ui/Header'
 import Footer from '@/components/ui/Footer'
+import SiteTracker from '@/components/ui/SiteTracker'
+import { FEED } from '@/lib/feed'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -117,11 +119,12 @@ const localBusinessSchema = {
   sameAs: [],
   foundingDate: '1991',
   slogan: 'Modern Electrical Solutions for Today\'s High-Demand Properties',
-  aggregateRating: {
+  // The real Google numbers from the JM feed (left out until JM has sent them).
+  ...(FEED.rating ? { aggregateRating: {
     '@type': 'AggregateRating',
-    ratingValue: '5.0',
-    reviewCount: '24',
-  },
+    ratingValue: FEED.rating.value.toFixed(1),
+    reviewCount: String(FEED.rating.count),
+  } } : {}),
   openingHoursSpecification: [
     {
       '@type': 'OpeningHoursSpecification',
@@ -215,6 +218,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <SiteTracker />
         {/* Cloudflare Web Analytics - tracks Core Web Vitals */}
         {process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN && (
           <script

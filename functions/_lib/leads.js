@@ -145,3 +145,15 @@ export async function retryHighLevel(env, limit = 5) {
   }
   return sent
 }
+
+// Where the visitor came from (lib/attribution.ts): short plain strings only.
+// JM cleans it again (routes/lead_sources.py). Nothing personal is in it.
+const CAME_FROM_KEYS = ['page', 'landing_page', 'referrer', 'click', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
+export function cameFrom(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+  for (const k of CAME_FROM_KEYS) {
+    if (typeof raw[k] === 'string' && raw[k].trim()) out[k] = raw[k].trim().slice(0, 120)
+  }
+  return Object.keys(out).length ? out : undefined
+}

@@ -19,7 +19,7 @@ export const TOKEN_RE = /^[A-Za-z0-9_-]{40,64}$/
 const JM_PATHS = new Set(['/api/gateway/c', '/api/gateway/c/pdf', '/api/gateway/c/photo',
   '/api/gateway/c/approve', '/api/gateway/c/deposit',
   '/api/gateway/book/slots', '/api/gateway/book', '/api/gateway/c/slots', '/api/gateway/c/book',
-  '/api/gateway/c/pay', '/api/gateway/pay'])
+  '/api/gateway/c/pay', '/api/gateway/pay', '/api/gateway/call-tap'])
 
 export const PRIVATE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -83,6 +83,7 @@ export const LIMITS = {
   slots: [30, 60],       // open visit times: 30 a minute
   book: [5, 600],        // booking a visit: 5 in 10 minutes
   pay: [6, 600],         // invoice lookups on /pay: 6 in 10 minutes
+  tap: [10, 600],        // Call-button taps logged: 10 in 10 minutes
 }
 
 // A Square checkout address, and nothing else, may be handed to the browser.

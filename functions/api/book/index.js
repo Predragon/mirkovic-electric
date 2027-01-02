@@ -3,7 +3,7 @@
 // time is still open. HighLevel gets the contact and a note, like the Contact form.
 // Booking needs JM to answer: nothing waits in KV, the customer is told to call.
 import { callJM, json, limited } from '../../_lib/gateway.js'
-import { SUB_RE, sendLeadToHL, verifyTurnstile } from '../../_lib/leads.js'
+import { SUB_RE, cameFrom, sendLeadToHL, verifyTurnstile } from '../../_lib/leads.js'
 
 const clean = (v, n) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '')
 const SLOT_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/
@@ -37,6 +37,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     service: clean(body.service, 200),
     sms_consent: body.sms_consent === true,
     message: typeof body.message === 'string' ? body.message.trim().slice(0, 2000) : '',
+    attribution: cameFrom(body.attribution),
   }
   const errors = []
   if (!SLOT_RE.test(lead.slot)) errors.push('Please pick a time')

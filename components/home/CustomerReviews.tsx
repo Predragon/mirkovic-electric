@@ -1,3 +1,5 @@
+import { FEED } from '@/lib/feed'
+
 function StarIcon({ className }: { className?: string }): JSX.Element {
   return (
     <svg className={className} viewBox="0 0 24 24">
@@ -28,90 +30,69 @@ function ColoredGoogleIcon({ className }: { className?: string }): JSX.Element {
   )
 }
 
-interface Review {
-  text: string
-  author: string
-  location: string
-}
+// The real Google rating and review count come from JM (google_rating.py,
+// checked daily) through the publish feed. No review texts or names are copied.
+const REVIEW_URL = 'https://g.page/r/CSx7SMmOvAtIEBM/review'
 
-const reviews: Review[] = [
-  {
-    text: "Lenny was very thorough and caught issues that other electricians missed. His communication was excellent throughout the entire process. Highly recommend!",
-    author: "Sarah M.",
-    location: "Palo Alto"
-  },
-  {
-    text: "Excellent work on our EV charger installation. Completed on time and under budget. Mirkovic Electric charged $900 compared to $3,000 from another contractor for the same job!",
-    author: "Michael T.",
-    location: "San Jose"
-  },
-  {
-    text: "Very organized and thorough. Lenny doesn't cut corners and does things the right way. He worked professionally with the city inspector to ensure everything was done correctly.",
-    author: "Jennifer L.",
-    location: "Menlo Park"
-  }
-]
-
-function StarRating({ count, size = 'w-5 h-5' }: { count: number; size?: string }): JSX.Element {
+function Stars({ value, size = 'w-6 h-6' }: { value: number; size?: string }): JSX.Element {
   return (
-    <div className="flex gap-1">
-      {Array.from({ length: count }, (_, i) => (
-        <StarIcon key={i} className={`${size} text-yellow-400 fill-current`} />
-      ))}
-    </div>
-  )
-}
-
-function ReviewCard({ review }: { review: Review }): JSX.Element {
-  return (
-    <div className="bg-gray-50 rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-shadow">
-      <div className="flex gap-1 mb-3">
-        <StarRating count={5} />
-      </div>
-      <p className="text-gray-700 mb-4 leading-relaxed">
-        "{review.text}"
-      </p>
-      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-200">
-        <div>
-          <p className="font-semibold text-navy-700">{review.author}</p>
-          <p className="text-sm text-gray-500">{review.location}</p>
-        </div>
-        <GoogleIcon className="w-6 h-6 text-gray-400" />
-      </div>
+    <div className="flex gap-1" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => {
+        const fill = Math.max(0, Math.min(1, value - i))
+        return (
+          <span key={i} className={`relative inline-block ${size}`}>
+            <StarIcon className={`absolute inset-0 ${size} text-gray-300 fill-current`} />
+            <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+              <StarIcon className={`${size} text-yellow-400 fill-current`} />
+            </span>
+          </span>
+        )
+      })}
     </div>
   )
 }
 
 export default function CustomerReviews(): JSX.Element {
+  const rating = FEED.rating
+  const listing = rating?.url || REVIEW_URL
   return (
     <section className="py-16 bg-white">
       <div className="container-max">
-        <div className="text-center mb-12">
+        <div className="text-center max-w-2xl mx-auto">
           <p className="text-accent-500 font-semibold mb-2 tracking-wide uppercase text-sm">Customer Reviews</p>
-          <h2 className="text-3xl md:text-4xl font-bold text-navy-800 mb-4">What Our Customers Say</h2>
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <StarRating count={5} size="w-6 h-6" />
-            <span className="text-gray-600 font-semibold">5.0 out of 5</span>
+          <h2 className="text-3xl md:text-4xl font-bold text-navy-800 mb-6">What Our Customers Say</h2>
+          {rating && (
+            <div className="inline-flex flex-col items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl px-8 py-6 mb-8">
+              <div className="flex items-center gap-3">
+                <ColoredGoogleIcon className="w-8 h-8" />
+                <span className="text-4xl font-bold text-navy-800">{rating.value.toFixed(1)}</span>
+                <Stars value={rating.value} />
+              </div>
+              <p className="text-gray-600" aria-label={`Rated ${rating.value.toFixed(1)} out of 5 from ${rating.count} Google reviews`}>
+                {rating.value.toFixed(1)} out of 5 from {rating.count} Google {rating.count === 1 ? 'review' : 'reviews'}
+              </p>
+            </div>
+          )}
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a
+              href={listing}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white border-2 border-gray-300 hover:border-accent-500 rounded-lg font-semibold text-gray-700 hover:text-accent-600 transition-all hover:shadow-lg"
+            >
+              <ColoredGoogleIcon className="w-6 h-6" />
+              {rating ? `Read all ${rating.count} reviews on Google` : 'Read our reviews on Google'}
+            </a>
+            <a
+              href={REVIEW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 text-gray-600 hover:text-accent-600 font-semibold"
+            >
+              <GoogleIcon className="w-5 h-5" />
+              Leave a review
+            </a>
           </div>
-          <p className="text-gray-500">Based on 24 Google reviews</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-10">
-          {reviews.map((review) => (
-            <ReviewCard key={review.author} review={review} />
-          ))}
-        </div>
-
-        <div className="text-center">
-          <a
-            href="https://g.page/r/CSx7SMmOvAtIEBM/review"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white border-2 border-gray-300 hover:border-accent-500 rounded-lg font-semibold text-gray-700 hover:text-accent-600 transition-all hover:shadow-lg"
-          >
-            <ColoredGoogleIcon className="w-6 h-6" />
-            See All 24 Reviews on Google
-          </a>
         </div>
       </div>
     </section>

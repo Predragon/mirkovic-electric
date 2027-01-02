@@ -11,7 +11,7 @@ export type Feed = {
   }
   services: { name: string; slug: string; summary: string }[]
   forms: Record<string, boolean>
-  rating: null | { value: number; count: number; source: string }
+  rating: null | { value: number; count: number; source: string; url?: string }
   posts: Post[]
   cities?: City[]
 }
