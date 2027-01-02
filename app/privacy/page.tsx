@@ -24,6 +24,7 @@ export default function Privacy() {
           <ul className="list-disc pl-6 space-y-1">
             <li>What you send us: your name, phone number, email, address and city, the service you need, your message and any photos.</li>
             <li>Basic technical data our hosting and spam protection need, such as your IP address and browser type.</li>
+            <li>How you found us: the first page you visited, the website or ad that sent you (for example Google or Nextdoor), and when you tap a Call button. Your browser keeps this for 30 days and sends it only with a request or a Call tap. It holds no name, number or other personal details.</li>
           </ul>
 
           <h2 className={h2}>How we use it</h2>
