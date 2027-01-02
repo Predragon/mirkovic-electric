@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { cityPages, posts } from '@/lib/projects'
 
 export const dynamic = 'force-static'
 
@@ -48,5 +49,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }))
 
-  return [...staticPages, ...servicePages]
+  const projectPages = [
+    ...['projects', 'gallery', 'recent-jobs'].map(p => ({
+      url: `${baseUrl}/${p}/`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 })),
+    ...posts().map(p => ({
+      url: `${baseUrl}/projects/${p.slug}/`, lastModified: new Date(p.date || Date.now()),
+      changeFrequency: 'yearly' as const, priority: 0.7 })),
+    ...cityPages().map(c => ({
+      url: `${baseUrl}/recent-jobs/${c.slug}/`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 })),
+  ]
+
+  return [...staticPages, ...servicePages, ...projectPages]
 }

@@ -12,7 +12,16 @@ export type Feed = {
   services: { name: string; slug: string; summary: string }[]
   forms: Record<string, boolean>
   rating: null | { value: number; count: number; source: string }
-  posts: { id: number; title: string; city: string; body: string; date: string }[]
+  posts: Post[]
+  cities?: City[]
 }
 
-export const FEED = feed as Feed
+export type Photo = { src: string; thumb: string; alt: string; width: number; height: number }
+export type Post = {
+  id: number; slug: string; title: string; city: string; category: string
+  problem: string; work_done: string; body: string; date: string; photos: Photo[]
+}
+// Paid jobs per city (no names), and how many of each kind.
+export type City = { city: string; slug: string; jobs: number; kinds: Record<string, number> }
+
+export const FEED = feed as unknown as Feed

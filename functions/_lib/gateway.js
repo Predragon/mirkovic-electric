@@ -10,12 +10,13 @@
 // carries an Access service token (CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET).
 //
 // Env: JM_URL, WEBSITE_GATEWAY_SECRET, CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET,
-//      KV binding LEADS (rate-limit counters, keys "rl:..."; the feed, key "feed:current").
+//      KV binding LEADS (rate-limit counters, keys "rl:..."; the feed, key "feed:current"),
+//      R2 binding R2_BUCKET (project post photos, under projects/).
 
 export const TOKEN_RE = /^[A-Za-z0-9_-]{40,64}$/
 
 // Only these JM paths can be reached through the gateway.
-const JM_PATHS = new Set(['/api/gateway/c', '/api/gateway/c/pdf'])
+const JM_PATHS = new Set(['/api/gateway/c', '/api/gateway/c/pdf', '/api/gateway/c/photo'])
 
 export const PRIVATE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -74,6 +75,7 @@ export const LIMITS = {
   pdf: [10, 60],         // PDF downloads: 10 a minute
   form: [5, 60],         // form posts: 5 a minute
   upload: [10, 3600],    // photo uploads: 10 an hour
+  linkphoto: [40, 3600], // photos from a customer's private page: 40 an hour
 }
 
 export async function limited(env, request, bucket) {

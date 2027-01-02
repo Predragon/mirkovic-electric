@@ -4,6 +4,7 @@ import WhyChooseUs from '@/components/home/WhyChooseUs'
 import CustomerReviews from '@/components/home/CustomerReviews'
 import FAQSection from '@/components/home/FAQSection'
 import CTASection from '@/components/home/CTASection'
+import RecentProjects from '@/components/home/RecentProjects'
 import { getPageContent, getImageUrl, getContentStatus } from '@/lib/content'
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default async function Home(): Promise<JSX.Element> {
       <HeroSection imageSrc={heroImage} />
       <ServicesGrid images={serviceImages} />
       <WhyChooseUs />
+      <RecentProjects />
       <CustomerReviews />
       <FAQSection />
       <CTASection />

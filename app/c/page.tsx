@@ -3,6 +3,7 @@
 // every /c/<token>; it reads the token from the address and loads the data
 // through the gateway (/api/c/<token>). No last name or street is ever sent.
 import { useEffect, useState } from 'react'
+import PhotoUpload from '@/components/customer/PhotoUpload'
 
 type View = {
   first_name: string
@@ -14,6 +15,7 @@ type View = {
   estimate: { number: string; version: number; total: number; issue_date: string; valid_until: string } | null
   has_pdf: boolean
   expires_at: string
+  photos?: { can_send: boolean; sent: number; max: number }
 }
 
 const money = (n: number | null | undefined) =>
@@ -76,6 +78,7 @@ export default function CustomerPage() {
                 )}
               </div>
             )}
+            {view.photos?.can_send && <PhotoUpload token={token} sent={view.photos.sent} max={view.photos.max} />}
             <p className="text-gray-700">
               Questions? Call or text Lenny at <a className="text-blue-700 font-semibold" href="tel:+14089002672">(408) 900-2672</a>.
             </p>
