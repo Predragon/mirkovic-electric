@@ -7,7 +7,7 @@
 // JM asks for waiting items every few minutes (/api/contact/pending), and
 // each such call also retries HighLevel.
 //
-// Env: JM_URL, WEBSITE_LEAD_SECRET, TURNSTILE_SECRET, HL_TOKEN, HL_LOCATION_ID,
+// Env: JM_URL, WEBSITE_LEAD_SECRET, CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET, TURNSTILE_SECRET, HL_TOKEN, HL_LOCATION_ID,
 //      KV binding LEADS.
 
 export const SUB_RE = /^[A-Za-z0-9_-]{8,64}$/
@@ -54,6 +54,11 @@ async function postJM(env, path, payload, ms = 10000) {
       'Content-Type': 'application/json',
       'X-Lead-Timestamp': ts,
       'X-Lead-Signature': await hmacHex(env.WEBSITE_LEAD_SECRET, `${ts}.${body}`),
+      // Cloudflare Access service token, once app.mirkovicelectric.com is behind Access.
+      ...(env.CF_ACCESS_CLIENT_ID && env.CF_ACCESS_CLIENT_SECRET ? {
+        'CF-Access-Client-Id': env.CF_ACCESS_CLIENT_ID,
+        'CF-Access-Client-Secret': env.CF_ACCESS_CLIENT_SECRET,
+      } : {}),
     },
     body,
     signal: AbortSignal.timeout(ms),

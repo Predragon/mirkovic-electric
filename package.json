@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/fetch-feed.mjs",
     "build": "next build && rm -rf .next/cache",
     "start": "next start",
     "lint": "next lint",
