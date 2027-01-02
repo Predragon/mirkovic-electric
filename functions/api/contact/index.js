@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
     submission_id: SUB_RE.test(body.submission_id || '') ? body.submission_id : crypto.randomUUID(),
     source: 'website',
     name: clean(body.name, 120),
-    phone: clean(body.phone, 30),
+    phone: usPhone(clean(body.phone, 30)),
     email: clean(body.email, 254).toLowerCase(),
     address: clean(body.address, 160),
     city: clean(body.city, 60),
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
   }
   const errors = []
   if (lead.name.length < 2) errors.push('Name is required')
-  if (lead.phone.replace(/\D/g, '').length < 10) errors.push('A valid phone number is required')
+  if (!lead.phone) errors.push('Please enter a 10-digit phone number')
   if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) errors.push('Email looks wrong')
   if (errors.length) return json(400, { success: false, error: errors.join('. '), errors })
 
@@ -56,4 +56,11 @@ export async function onRequestPost({ request, env }) {
     return json(502, { success: false, error: 'We could not send your request. Please call or text (408) 900-2672.' })
   }
   return json(200, { success: true, submission_id: sub })
+}
+
+// US phone as (408) 555-1234, or '' when it is not 10 digits (a leading 1 is allowed).
+function usPhone(v) {
+  let d = String(v || '').replace(/\D/g, '')
+  if (d.length === 11 && d[0] === '1') d = d.slice(1)
+  return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : ''
 }

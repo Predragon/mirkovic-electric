@@ -22,6 +22,21 @@ const SERVICES = [
 ]
 const ARRIVAL = ['Morning (8am–12pm)', 'Afternoon (12pm–5pm)', 'Any time']
 
+// US phone: keep 10 digits (a leading 1 is dropped) and show (408) 555-1234 while typing.
+function phoneDigits(v: string) {
+  let d = v.replace(/\D/g, '')
+  if (d.length === 11 && d[0] === '1') d = d.slice(1)
+  return d
+}
+function formatPhone(v: string) {
+  let d = v.replace(/\D/g, '')
+  if (d[0] === '1') d = d.slice(1)
+  d = d.slice(0, 10)
+  if (d.length < 4) return d.length ? `(${d}` : ''
+  if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
+}
+
 interface Fields {
   name: string
   phone: string
@@ -113,7 +128,8 @@ export default function ContactForm() {
   }, [sent])
 
   const set = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
+    const { name } = e.target
+    const value = name === 'phone' ? formatPhone(e.target.value) : e.target.value
     setF(prev => ({ ...prev, [name]: value }))
     if (errors[name as keyof Fields]) setErrors(prev => ({ ...prev, [name]: undefined }))
   }
@@ -127,7 +143,7 @@ export default function ContactForm() {
   const validate = () => {
     const err: Errors = {}
     if (f.name.trim().length < 2) err.name = 'Name is required'
-    if (f.phone.replace(/\D/g, '').length < 10) err.phone = 'Please enter a valid phone number'
+    if (phoneDigits(f.phone).length !== 10) err.phone = 'Please enter a valid phone number'
     if (!f.email.trim()) err.email = 'Email is required'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) err.email = 'Please enter a valid email'
     if (!f.address.trim()) err.address = 'Street address is required'
