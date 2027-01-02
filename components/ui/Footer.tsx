@@ -106,6 +106,11 @@ export default function Footer() {
                   Contact
                 </Link>
               </li>
+              <li>
+                <Link href="/pay/" className="text-gray-400 hover:text-white transition-colors">
+                  Pay an Invoice
+                </Link>
+              </li>
             </ul>
           </div>
 

@@ -18,7 +18,8 @@ export const TOKEN_RE = /^[A-Za-z0-9_-]{40,64}$/
 // Only these JM paths can be reached through the gateway.
 const JM_PATHS = new Set(['/api/gateway/c', '/api/gateway/c/pdf', '/api/gateway/c/photo',
   '/api/gateway/c/approve', '/api/gateway/c/deposit',
-  '/api/gateway/book/slots', '/api/gateway/book', '/api/gateway/c/slots', '/api/gateway/c/book'])
+  '/api/gateway/book/slots', '/api/gateway/book', '/api/gateway/c/slots', '/api/gateway/c/book',
+  '/api/gateway/c/pay', '/api/gateway/pay'])
 
 export const PRIVATE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -81,7 +82,11 @@ export const LIMITS = {
   approve: [5, 60],      // signing / opening the deposit payment: 5 a minute
   slots: [30, 60],       // open visit times: 30 a minute
   book: [5, 600],        // booking a visit: 5 in 10 minutes
+  pay: [6, 600],         // invoice lookups on /pay: 6 in 10 minutes
 }
+
+// A Square checkout address, and nothing else, may be handed to the browser.
+export const SQUARE_URL_RE = /^https:\/\/([a-z0-9-]+\.)*(square\.link|square\.site|squareup\.com|squareupsandbox\.com)\//
 
 export async function limited(env, request, bucket) {
   const [limit, win] = LIMITS[bucket]

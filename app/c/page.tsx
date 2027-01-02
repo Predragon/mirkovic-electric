@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import BookVisit, { type Booking } from '@/components/customer/BookVisit'
 import PhotoUpload from '@/components/customer/PhotoUpload'
 import SignApprove, { type Approval } from '@/components/customer/SignApprove'
+import TrackJob, { type Track } from '@/components/customer/TrackJob'
 
 type View = {
   first_name: string
@@ -20,6 +21,7 @@ type View = {
   photos?: { can_send: boolean; sent: number; max: number }
   approval?: Approval
   booking?: Booking
+  track?: Track
 }
 
 const money = (n: number | null | undefined) =>
@@ -73,6 +75,7 @@ export default function CustomerPage() {
               <p className="text-sm text-blue-900 font-semibold">Status</p>
               <p className="text-blue-900">{view.status}</p>
             </div>
+            {view.track && <TrackJob token={token} track={view.track} />}
             {(view.estimate || view.total) && (
               <div className="border rounded-xl p-4 mb-6">
                 <p className="text-sm text-gray-500">Estimate{view.estimate?.number ? ` ${view.estimate.number}` : ''}</p>
