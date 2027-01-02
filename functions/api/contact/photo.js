@@ -3,7 +3,7 @@
 // { submission_id, content_type, data (base64), caption? }
 import { SUB_RE, json, park, sendPhotoToJM } from '../../_lib/leads.js'
 
-const MAX_PHOTOS = 5
+const MAX_PHOTOS = 8   // the most any JM form asks for (JM caps each form itself)
 const TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic'])
 
 export async function onRequestPost({ request, env }) {

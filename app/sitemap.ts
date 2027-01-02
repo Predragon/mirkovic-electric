@@ -1,3 +1,4 @@
+import { FEED } from '@/lib/feed'
 import { MetadataRoute } from 'next'
 import { cityPages, posts } from '@/lib/projects'
 
@@ -34,6 +35,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'yearly' as const,
       priority: 0.8,
     },
+    ...(FEED.forms.ev_quote ? [{
+      url: `${baseUrl}/ev-charger-quote`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.9,
+    }] : []),
     {
       url: `${baseUrl}/privacy`,
       lastModified: new Date(),

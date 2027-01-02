@@ -2,7 +2,10 @@
   "version": 1,
   "company": null,
   "services": [],
-  "forms": { "contact": true },
+  "forms": {
+    "contact": true,
+    "ev_quote": false
+  },
   "rating": null,
   "posts": []
 }

@@ -1,0 +1,366 @@
+{
+ "defs": {
+  "contact": {
+   "title": "Request a free estimate",
+   "intro": "",
+   "job_type": "",
+   "button": "Send Request",
+   "fields": [
+    {
+     "key": "name",
+     "label": "Name",
+     "kind": "text",
+     "required": true,
+     "hidden": false,
+     "placeholder": "Your full name"
+    },
+    {
+     "key": "phone",
+     "label": "Phone",
+     "kind": "tel",
+     "required": true,
+     "hidden": false,
+     "placeholder": "(408) 555-1234"
+    },
+    {
+     "key": "email",
+     "label": "Email",
+     "kind": "email",
+     "required": true,
+     "hidden": false,
+     "placeholder": "your@email.com"
+    },
+    {
+     "key": "address",
+     "label": "Street address",
+     "kind": "text",
+     "required": true,
+     "hidden": false,
+     "placeholder": "123 Main St"
+    },
+    {
+     "key": "city",
+     "label": "City",
+     "kind": "text",
+     "required": true,
+     "hidden": false,
+     "placeholder": "San Jose"
+    },
+    {
+     "key": "service",
+     "label": "Service needed",
+     "kind": "select",
+     "required": false,
+     "hidden": false,
+     "options": [
+      {
+       "value": "EV Charger Installation",
+       "label": "EV Charger Installation"
+      },
+      {
+       "value": "Panel Upgrade",
+       "label": "Panel Upgrade"
+      },
+      {
+       "value": "Load Management / Power Planning",
+       "label": "Load Management / Power Planning"
+      },
+      {
+       "value": "Smart Electrical Panel",
+       "label": "Smart Electrical Panel"
+      },
+      {
+       "value": "Permits & PG&E Coordination",
+       "label": "Permits & PG&E Coordination"
+      },
+      {
+       "value": "Audio Systems",
+       "label": "Audio Systems"
+      },
+      {
+       "value": "Other",
+       "label": "Other"
+      }
+     ]
+    },
+    {
+     "key": "arrival_time",
+     "label": "Preferred arrival time",
+     "kind": "select",
+     "required": false,
+     "hidden": false,
+     "options": [
+      {
+       "value": "Morning (8am–12pm)",
+       "label": "Morning (8am–12pm)"
+      },
+      {
+       "value": "Afternoon (12pm–5pm)",
+       "label": "Afternoon (12pm–5pm)"
+      },
+      {
+       "value": "Any time",
+       "label": "Any time"
+      }
+     ]
+    },
+    {
+     "key": "message",
+     "label": "Project details",
+     "kind": "textarea",
+     "required": false,
+     "hidden": false,
+     "placeholder": "Tell us about your project (optional)"
+    }
+   ],
+   "photos": {
+    "max": 5,
+    "asks": [
+     {
+      "key": "any",
+      "label": "A photo of your electrical panel (door open) and where you want the charger helps us quote faster.",
+      "required": false
+     }
+    ]
+   }
+  },
+  "ev_quote": {
+   "title": "EV charger price estimate",
+   "intro": "Answer four questions and see a price range right away. We confirm the exact price from your photos, with no visit needed for most homes.",
+   "job_type": "EV Charger",
+   "button": "Send for an exact price",
+   "fields": [
+    {
+     "key": "panel_size",
+     "label": "How big is your main electrical panel?",
+     "kind": "select",
+     "required": true,
+     "hidden": false,
+     "help": "The number on the main breaker, usually at the top of the panel.",
+     "options": [
+      {
+       "value": "le100",
+       "label": "100A or less"
+      },
+      {
+       "value": "125_150",
+       "label": "125A or 150A"
+      },
+      {
+       "value": "ge200",
+       "label": "200A or more"
+      },
+      {
+       "value": "unsure",
+       "label": "Not sure"
+      }
+     ]
+    },
+    {
+     "key": "distance",
+     "label": "How far is the panel from where you park?",
+     "kind": "select",
+     "required": true,
+     "hidden": false,
+     "help": "Walking distance along the walls, not in a straight line.",
+     "options": [
+      {
+       "value": "d15",
+       "label": "Under 15 ft (same wall or right next to it)"
+      },
+      {
+       "value": "d30",
+       "label": "15 to 30 ft"
+      },
+      {
+       "value": "d50",
+       "label": "30 to 50 ft"
+      },
+      {
+       "value": "d75",
+       "label": "50 to 75 ft"
+      },
+      {
+       "value": "d100",
+       "label": "75 to 100 ft"
+      }
+     ]
+    },
+    {
+     "key": "charger",
+     "label": "Which charger?",
+     "kind": "select",
+     "required": true,
+     "hidden": false,
+     "options": [
+      {
+       "value": "wall_connector",
+       "label": "Tesla Wall Connector"
+      },
+      {
+       "value": "universal",
+       "label": "Tesla Universal Wall Connector"
+      },
+      {
+       "value": "other",
+       "label": "Another brand (ChargePoint, Emporia, Wallbox...)"
+      },
+      {
+       "value": "outlet",
+       "label": "Just a 240V outlet (NEMA 14-50)"
+      },
+      {
+       "value": "unsure",
+       "label": "Not sure yet"
+      }
+     ]
+    },
+    {
+     "key": "charger_by",
+     "label": "Do you have the charger?",
+     "kind": "select",
+     "required": true,
+     "hidden": false,
+     "options": [
+      {
+       "value": "customer",
+       "label": "Yes, I have it or will buy it"
+      },
+      {
+       "value": "us",
+       "label": "No, please supply it"
+      }
+     ]
+    },
+    {
+     "key": "parking",
+     "label": "Where do you park?",
+     "kind": "select",
+     "required": false,
+     "hidden": false,
+     "options": [
+      {
+       "value": "garage",
+       "label": "Garage"
+      },
+      {
+       "value": "driveway",
+       "label": "Driveway"
+      },
+      {
+       "value": "carport",
+       "label": "Carport"
+      },
+      {
+       "value": "wall",
+       "label": "Outside wall"
+      },
+      {
+       "value": "other",
+       "label": "Somewhere else"
+      }
+     ]
+    },
+    {
+     "key": "name",
+     "label": "Name",
+     "kind": "text",
+     "required": true,
+     "hidden": false
+    },
+    {
+     "key": "phone",
+     "label": "Phone",
+     "kind": "tel",
+     "required": true,
+     "hidden": false
+    },
+    {
+     "key": "email",
+     "label": "Email",
+     "kind": "email",
+     "required": false,
+     "hidden": false
+    },
+    {
+     "key": "address",
+     "label": "Street address",
+     "kind": "text",
+     "required": false,
+     "hidden": false,
+     "help": "Only we see it. Never shown on the website."
+    },
+    {
+     "key": "city",
+     "label": "City",
+     "kind": "text",
+     "required": true,
+     "hidden": false
+    },
+    {
+     "key": "message",
+     "label": "Anything else we should know?",
+     "kind": "textarea",
+     "required": false,
+     "hidden": false,
+     "help": "For example a finished garage wall, a long attic, or an HOA."
+    }
+   ],
+   "photos": {
+    "max": 6,
+    "asks": [
+     {
+      "key": "panel_open",
+      "label": "Main panel, door open, with the breakers and the label",
+      "required": true
+     },
+     {
+      "key": "charger_spot",
+      "label": "Where the charger goes",
+      "required": true
+     },
+     {
+      "key": "subpanel",
+      "label": "Any second panel that could feed the charger",
+      "required": false
+     },
+     {
+      "key": "route",
+      "label": "The way from the panel to the charger (walls, attic, obstacles)",
+      "required": false
+     }
+    ]
+   }
+  },
+  "photo_upload": {
+   "title": "Send us photos",
+   "intro": "Add photos for your job. Only Mirkovic Electric sees them.",
+   "job_type": "",
+   "button": "Upload",
+   "fields": [
+    {
+     "key": "caption",
+     "label": "What is in the photo? (optional)",
+     "kind": "text",
+     "required": false,
+     "hidden": false
+    }
+   ],
+   "photos": {
+    "max": 10,
+    "asks": [
+     {
+      "key": "main_panel",
+      "label": "Main panel, door open",
+      "required": false
+     },
+     {
+      "key": "work_area",
+      "label": "Where the work goes",
+      "required": false
+     }
+    ]
+   }
+  }
+ }
+}

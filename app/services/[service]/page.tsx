@@ -2,6 +2,7 @@ import { getService, getAllServiceSlugs } from '@/lib/services'
 import { getPageContent, getImageUrl, getContentStatus } from '@/lib/content'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { FEED } from '@/lib/feed'
 
 export async function generateStaticParams() {
   return getAllServiceSlugs().map((slug) => ({
@@ -54,6 +55,8 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
   if (!service) {
     notFound()
   }
+  // The EV quote tool, once it is turned on in JM (Publish → forms).
+  const quoteHref = service.slug === 'ev-charging' && FEED.forms.ev_quote ? '/ev-charger-quote/' : '/contact/'
 
   // Fetch service page content from database
   const status = getContentStatus()
@@ -85,8 +88,8 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
                 {service.description}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/contact/" className="btn-primary text-center">
-                  Request a Quote
+                <Link href={quoteHref} className="btn-primary text-center">
+                  {quoteHref === '/contact/' ? 'Request a Quote' : 'See Your Price'}
                 </Link>
                 <a href="tel:(408)900-2672" className="px-6 py-3 bg-navy-800 hover:bg-navy-900 text-white rounded-lg font-semibold transition-colors text-center">
                   Call: (408) 900-2672
@@ -190,8 +193,8 @@ export default async function ServicePage({ params }: { params: Promise<{ servic
             Contact us today to discuss how {service.title.toLowerCase()} can benefit your project.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact/" className="btn-primary text-center">
-              Request a Quote
+            <Link href={quoteHref} className="btn-primary text-center">
+              {quoteHref === '/contact/' ? 'Request a Quote' : 'See Your Price'}
             </Link>
             <a href="tel:(408)900-2672" className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white border-2 border-white/30 rounded-lg font-semibold transition-colors text-center">
               (408) 900-2672

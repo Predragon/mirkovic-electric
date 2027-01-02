@@ -32,6 +32,14 @@ export async function onRequestPost({ request, env }) {
     sms_consent: body.sms_consent === true,
     message: typeof body.message === 'string' ? body.message.trim().slice(0, 3000) : '',
   }
+  // Forms set up in JM (contact, ev_quote): JM checks the answers against its own copy.
+  const form = ['contact', 'ev_quote'].includes(body.form) ? body.form : ''
+  if (form) {
+    lead.form = form
+    lead.answers = answers(body.answers)
+    const r = body.shown_range
+    if (Array.isArray(r) && r.length === 2 && r.every(n => Number.isInteger(n) && n >= 0 && n < 1e6)) lead.shown_range = r
+  }
   const errors = []
   if (lead.name.length < 2) errors.push('Name is required')
   if (!lead.phone) errors.push('Please enter a 10-digit phone number')
@@ -56,6 +64,18 @@ export async function onRequestPost({ request, env }) {
     return json(502, { success: false, error: 'We could not send your request. Please call or text (408) 900-2672.' })
   }
   return json(200, { success: true, submission_id: sub })
+}
+
+// {key: 'value'} with short keys and values, at most 30.
+function answers(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
+  for (const [k, v] of Object.entries(raw).slice(0, 30)) {
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(k)) continue
+    if (typeof v === 'boolean') out[k] = v
+    else if (typeof v === 'string' || typeof v === 'number') out[k] = clean(String(v), 300)
+  }
+  return out
 }
 
 // US phone as (408) 555-1234, or '' when it is not 10 digits (a leading 1 is allowed).
