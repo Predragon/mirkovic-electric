@@ -16,7 +16,8 @@
 export const TOKEN_RE = /^[A-Za-z0-9_-]{40,64}$/
 
 // Only these JM paths can be reached through the gateway.
-const JM_PATHS = new Set(['/api/gateway/c', '/api/gateway/c/pdf', '/api/gateway/c/photo'])
+const JM_PATHS = new Set(['/api/gateway/c', '/api/gateway/c/pdf', '/api/gateway/c/photo',
+  '/api/gateway/c/approve', '/api/gateway/c/deposit'])
 
 export const PRIVATE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -76,6 +77,7 @@ export const LIMITS = {
   form: [5, 60],         // form posts: 5 a minute
   upload: [10, 3600],    // photo uploads: 10 an hour
   linkphoto: [40, 3600], // photos from a customer's private page: 40 an hour
+  approve: [5, 60],      // signing / opening the deposit payment: 5 a minute
 }
 
 export async function limited(env, request, bucket) {

@@ -4,6 +4,7 @@
 // through the gateway (/api/c/<token>). No last name or street is ever sent.
 import { useEffect, useState } from 'react'
 import PhotoUpload from '@/components/customer/PhotoUpload'
+import SignApprove, { type Approval } from '@/components/customer/SignApprove'
 
 type View = {
   first_name: string
@@ -16,22 +17,21 @@ type View = {
   has_pdf: boolean
   expires_at: string
   photos?: { can_send: boolean; sent: number; max: number }
+  approval?: Approval
 }
 
 const money = (n: number | null | undefined) =>
   n == null ? '' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 const day = (s?: string) =>
-  s ? new Date(s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''
+  // a bare YYYY-MM-DD is a calendar day, not midnight UTC (which shows as the day before here)
+  s ? new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T12:00:00' : s).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''
 
 export default function CustomerPage() {
   const [token, setToken] = useState('')
   const [view, setView] = useState<View | null>(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    const t = window.location.pathname.replace(/\/+$/, '').split('/c/')[1] || ''
-    setToken(t)
-    if (!t) { setError('This link is not complete. Please use the whole link you were sent.'); return }
+  const load = (t: string) =>
     fetch(`/api/c/${encodeURIComponent(t)}`, { cache: 'no-store' })
       .then(async r => {
         const d = await r.json().catch(() => ({}))
@@ -39,6 +39,12 @@ export default function CustomerPage() {
         setView(d)
       })
       .catch(e => setError(e.message))
+
+  useEffect(() => {
+    const t = window.location.pathname.replace(/\/+$/, '').split('/c/')[1] || ''
+    setToken(t)
+    if (!t) { setError('This link is not complete. Please use the whole link you were sent.'); return }
+    load(t)
   }, [])
 
   return (
@@ -76,7 +82,15 @@ export default function CustomerPage() {
                     Open the estimate (PDF)
                   </a>
                 )}
+                {view.has_pdf && (
+                  <iframe title="Estimate" className="hidden md:block w-full h-[640px] mt-4 border rounded-lg"
+                    src={`/api/c/${encodeURIComponent(token)}/pdf`} />
+                )}
               </div>
+            )}
+            {view.approval && (view.approval.signed || view.approval.can_sign || view.approval.reason) && view.estimate && (
+              <SignApprove token={token} approval={view.approval} total={view.estimate.total ?? view.total}
+                hasPdf={view.has_pdf} onDone={() => load(token)} />
             )}
             {view.photos?.can_send && <PhotoUpload token={token} sent={view.photos.sent} max={view.photos.max} />}
             <p className="text-gray-700">
